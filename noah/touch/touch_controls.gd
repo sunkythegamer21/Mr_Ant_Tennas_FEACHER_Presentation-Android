@@ -125,6 +125,8 @@ func _build_buttons() -> void:
 			buttons.append(_btn("B", Vector2(r - BTN_R * 3.2 - m, b - BTN_R - m), BTN_R * 1.1, &"menu_cancel", [&"ui_cancel"]))
 		Mode.GAME:
 			buttons.append(_btn("pause", Vector2(r - 34.0 - m, t + 34.0 + m), 34.0, &"pause"))
+			# advances the dialogue boxes inside songs (they listen to menu_accept)
+			buttons.append(_btn("A", Vector2(r - 34.0 - m, t + 34.0 * 3.4 + m), 34.0, &"menu_accept", [&"ui_accept"]))
 		Mode.WALK:
 			buttons.append(_btn("jump", Vector2(r - BTN_R * 1.3 - m, b - BTN_R * 1.5 - m), BTN_R * 1.2, &"jumop"))
 			buttons.append(_btn("run", Vector2(r - BTN_R * 3.6 - m, b - BTN_R * 1.0 - m), BTN_R * 0.95, &"shift"))

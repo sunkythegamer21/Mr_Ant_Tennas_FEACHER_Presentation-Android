@@ -45,7 +45,7 @@ var show_performance: bool = false
 ## Whether the frame rate should be uncapped or not.
 var cap_fps: bool = true
 ## The caapped fps to target. Only works when [member cap_fps] is [code]true[/code]
-var fps_cap: int = int(DisplayServer.screen_get_refresh_rate())
+var fps_cap: int = 60 if OS.has_feature("mobile") else int(DisplayServer.screen_get_refresh_rate())
 ## The games framerate will be locked to monitor refresh rate. May increase input delay but prevents screen tearing.
 var vsync: bool = false
 

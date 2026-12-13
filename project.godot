@@ -42,6 +42,7 @@ gdscript/warnings/integer_division=0
 window/size/viewport_width=640
 window/size/viewport_height=480
 window/stretch/mode="canvas_items"
+window/stretch/mode.mobile="viewport"
 window/handheld/orientation=0
 window/vsync/vsync_mode=0
 
@@ -311,4 +312,5 @@ jumop={
 [rendering]
 
 textures/vram_compression/import_etc2_astc=true
+renderer/rendering_method.mobile="gl_compatibility"
 viewport/transparent_background=true
