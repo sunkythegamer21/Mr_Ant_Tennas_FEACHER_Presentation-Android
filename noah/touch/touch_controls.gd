@@ -4,24 +4,24 @@ extends CanvasLayer
 ## The game reads everything through InputMap actions, so this overlay only has to press/release
 ## those actions with Input.parse_input_event(InputEventAction).
 ##
-## Layout is picked automatically:
+## Layout is picked automatically (everything is drawn inside the 4:3 game area):
 ##   GAME - a song is running: 4 translucent full-screen lanes (note_left/down/up/right) + a pause button
 ##   MENU - menus, pause menu, game over, credits: d-pad (menu_* / soul_*) + A (menu_accept) + B (menu_cancel)
 ##   WALK - the first-person level (group "touch_walk"): floating stick, look-drag, jump, sprint, B
-## Coordinates are "virtual" (the 640x480 canvas); the letterbox bars on tall phones are used for the buttons.
+## Coordinates are "virtual" (the 640x480 canvas).
 
 enum Mode { MENU, GAME, WALK }
 
 const LANE_ACTIONS: Array[StringName] = [&"note_left", &"note_down", &"note_up", &"note_right"]
 const LANE_COLORS: Array[Color] = [Color("E3C5E5"), Color("C5D5E5"), Color("C7E5C5"), Color("E9C1E8")]
-const BTN_R: float = 46.0
+const BTN_R: float = 36.0
 const LOOK_SENSITIVITY: float = 1.6
 
 var enabled: bool = false
 var opacity: float = 0.6
 var mode: Mode = Mode.MENU
 
-var full: Rect2 = Rect2(0, 0, 640, 480)   # visible area in virtual coords, letterbox bars included
+var full: Rect2 = Rect2(0, 0, 640, 480)   # 4:3 game area in virtual coords
 var buttons: Array[Dictionary] = []
 
 var held: Dictionary = {}       # action -> how many fingers hold it
@@ -94,9 +94,9 @@ func _update_layout() -> void:
 	var base := Vector2(win.content_scale_size)
 	if base.x <= 0.0 or base.y <= 0.0:
 		base = wsz
-	var sc: float = minf(wsz.x / base.x, wsz.y / base.y)
-	var vis := wsz / sc
-	full = Rect2(-(vis - base) / 2.0, vis)
+	# the viewport only renders the 4:3 game area (the letterbox bars are outside of it),
+	# so everything is laid out inside that area to stay visible
+	full = Rect2(Vector2.ZERO, base)
 	_build_buttons()
 	if _canvas:
 		_canvas.queue_redraw()
