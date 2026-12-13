@@ -67,6 +67,8 @@ func _ready() -> void:
 	
 	Signals.play_died.connect(died)
 	
+	Prewarm.song(self)
+	
 	if playstate and playstate.ui_skin and ResourceLoader.exists(playstate.ui_skin.pause_scene):
 		pause_preload = load(playstate.ui_skin.pause_scene)
 	
