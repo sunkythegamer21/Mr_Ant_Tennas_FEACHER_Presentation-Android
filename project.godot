@@ -30,6 +30,7 @@ SoundManager="*res://noah/managers/sound_manager.tscn"
 Signals="*res://noah/signals.gd"
 Constants="*uid://dctyx01j6jvbu"
 ModManager="*uid://xhbi3kfk6n15"
+TouchControls="*res://noah/touch/touch_controls.gd"
 
 [debug]
 
@@ -41,6 +42,7 @@ gdscript/warnings/integer_division=0
 window/size/viewport_width=640
 window/size/viewport_height=480
 window/stretch/mode="canvas_items"
+window/handheld/orientation=0
 window/vsync/vsync_mode=0
 
 [editor]

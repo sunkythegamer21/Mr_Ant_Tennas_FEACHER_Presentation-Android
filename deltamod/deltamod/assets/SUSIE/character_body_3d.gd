@@ -33,6 +33,7 @@ var steptimer = 0
 @onready var camera = $Head/Camera3D
 var remembered = 0
 func _ready():
+	add_to_group(&"touch_walk")
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	remembered = DisplayServer.window_get_mode()
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
