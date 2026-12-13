@@ -23,6 +23,16 @@ enum VType {
 
 var MAX_SETTINGS_ON_SCREEN: int = 9
 
+# the touch entries only make sense on phones / tablets
+var options: Dictionary = _build_options()
+
+func _build_options() -> Dictionary:
+	var opts: Dictionary = OPTIONS.duplicate(true)
+	if not (OS.has_feature("mobile") or OS.get_cmdline_user_args().has("--touch")):
+		for k in ["Touch Controls", "Touch Opacity", "Touch Size"]:
+			opts.erase(k)
+	return opts
+
 # if float min,max,step needed
 const OPTIONS: Dictionary = {
 	"Master Volume": {"type": VType.FLOAT, "key": "master_volume", "min": 0, "max": 1, "step": 0.05},
@@ -33,6 +43,9 @@ const OPTIONS: Dictionary = {
 	"V Sync": {"type": VType.BOOL, "key": "vsync"},
 	"Downscroll": {"type": VType.BOOL, "key": "downscroll"},
 	"Ghost Tapping": {"type": VType.BOOL, "key": "ghost_tapping"},
+	"Touch Controls": {"type": VType.BOOL, "key": "touch_controls"},
+	"Touch Opacity": {"type": VType.FLOAT, "key": "touch_opacity", "min": 0, "max": 1, "step": 0.05},
+	"Touch Size": {"type": VType.FLOAT, "key": "touch_size", "min": 0.6, "max": 1.4, "step": 0.1},
 	
 	#"UI Underlay": {"type": VType.FLOAT, "key": "underlay_opacity", "min": 0, "max": 1, "step": 0.01},
 	"Fps Cap": {"type": VType.INT, "key": "fps_cap", "min": 60, "max": 3000, "step": 1},
@@ -122,7 +135,7 @@ func refresh_options(in_place: bool = false):
 	
 	
 	
-	var arr = OPTIONS
+	var arr = options
 	if in_binds_menu:
 		if controller_mode:
 			arr = get_controller_binds()
@@ -440,7 +453,7 @@ func pressed_option():
 		
 		return
 	var label = v_box_container.get_child(cur_scroll).get_child(0)
-	var opt_data = OPTIONS.get(label.text)
+	var opt_data = options.get(label.text)
 	match opt_data['type']:
 		VType.BOOL:
 			SettingsManager.data.set(opt_data['key'], not SettingsManager.data.get(opt_data["key"]))
@@ -448,7 +461,7 @@ func pressed_option():
 			SettingsManager.flush()
 			SettingsManager.load_values()
 		VType.SUB_MENU:
-			match OPTIONS.keys()[cur_scroll]:
+			match options.keys()[cur_scroll]:
 				"Controls":
 					SoundManager.scroll.play()
 					in_binds_menu = true
@@ -547,7 +560,7 @@ func format_bind(bind: String) -> String:
 
 func get_options_dict() -> Dictionary:
 	if not in_binds_menu:
-		return OPTIONS
+		return options
 	if controller_mode:
 		return get_controller_binds()
 	

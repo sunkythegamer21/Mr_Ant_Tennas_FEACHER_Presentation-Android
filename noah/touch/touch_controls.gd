@@ -32,6 +32,8 @@ var joy_pos: Vector2 = Vector2.ZERO
 var joy_sent: Dictionary = {}   # direction action -> strength currently sent
 
 var _canvas: Node2D
+var _s: float = 1.0
+var _active: bool = true
 var _last_win: Vector2i = Vector2i.ZERO
 var _mode_timer: float = 0.0
 
@@ -52,6 +54,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_apply_settings()
+	if not _active:
+		return
 	var win := get_window().size
 	if win != _last_win:
 		_update_layout()
@@ -61,6 +66,33 @@ func _process(delta: float) -> void:
 		var m := _detect_mode()
 		if m != mode:
 			_set_mode(m)
+
+
+# ---------------------------------------------------------------- options (Options menu)
+
+func _apply_settings() -> void:
+	var d = SettingsManager.data
+	if d == null:
+		return
+	# turning the controls off is ignored when no gamepad is connected, so nobody gets locked out
+	var want: bool = d.touch_controls or Input.get_connected_joypads().is_empty()
+	var op: float = clampf(d.touch_opacity, 0.0, 1.0)
+	var sz: float = clampf(d.touch_size, 0.6, 1.4)
+	if want != _active:
+		_active = want
+		visible = want
+		if not want:
+			_release_all()
+		else:
+			_build_buttons()
+		_canvas.queue_redraw()
+	if op != opacity:
+		opacity = op
+		_canvas.queue_redraw()
+	if sz != _s:
+		_s = sz
+		_build_buttons()
+		_canvas.queue_redraw()
 
 
 # ---------------------------------------------------------------- mode / layout
@@ -115,27 +147,29 @@ func _build_buttons() -> void:
 	var m := 18.0
 	match mode:
 		Mode.MENU:
-			var c := Vector2(l + BTN_R * 2.0 + 30.0 + m, b - BTN_R * 2.0 - 30.0 - m)
-			var d := BTN_R * 1.7
-			buttons.append(_btn("up", c + Vector2(0, -d), BTN_R, &"menu_up", [&"soul_up", &"ui_up"]))
-			buttons.append(_btn("down", c + Vector2(0, d), BTN_R, &"menu_down", [&"soul_down", &"ui_down"]))
-			buttons.append(_btn("left", c + Vector2(-d, 0), BTN_R, &"menu_left", [&"soul_left", &"ui_left"]))
-			buttons.append(_btn("right", c + Vector2(d, 0), BTN_R, &"menu_right", [&"soul_right", &"ui_right"]))
-			buttons.append(_btn("A", Vector2(r - BTN_R - m, b - BTN_R * 2.6 - m), BTN_R * 1.1, &"menu_accept", [&"ui_accept"]))
-			buttons.append(_btn("B", Vector2(r - BTN_R * 3.2 - m, b - BTN_R - m), BTN_R * 1.1, &"menu_cancel", [&"ui_cancel"]))
+			var c := Vector2(l + (BTN_R * _s) * 2.0 + 30.0 + m, b - (BTN_R * _s) * 2.0 - 30.0 - m)
+			var d := (BTN_R * _s) * 1.7
+			buttons.append(_btn("up", c + Vector2(0, -d), (BTN_R * _s), &"menu_up", [&"soul_up", &"ui_up"]))
+			buttons.append(_btn("down", c + Vector2(0, d), (BTN_R * _s), &"menu_down", [&"soul_down", &"ui_down"]))
+			buttons.append(_btn("left", c + Vector2(-d, 0), (BTN_R * _s), &"menu_left", [&"soul_left", &"ui_left"]))
+			buttons.append(_btn("right", c + Vector2(d, 0), (BTN_R * _s), &"menu_right", [&"soul_right", &"ui_right"]))
+			buttons.append(_btn("A", Vector2(r - (BTN_R * _s) - m, b - (BTN_R * _s) * 2.6 - m), (BTN_R * _s) * 1.1, &"menu_accept", [&"ui_accept"]))
+			buttons.append(_btn("B", Vector2(r - (BTN_R * _s) * 3.2 - m, b - (BTN_R * _s) - m), (BTN_R * _s) * 1.1, &"menu_cancel", [&"ui_cancel"]))
 		Mode.GAME:
-			buttons.append(_btn("pause", Vector2(r - 34.0 - m, t + 34.0 + m), 34.0, &"pause"))
+			buttons.append(_btn("pause", Vector2(r - (34.0 * _s) - m, t + (34.0 * _s) + m), (34.0 * _s), &"pause"))
 			# advances the dialogue boxes inside songs (they listen to menu_accept)
-			buttons.append(_btn("A", Vector2(r - 34.0 - m, t + 34.0 * 3.4 + m), 34.0, &"menu_accept", [&"ui_accept"]))
+			buttons.append(_btn("A", Vector2(r - (34.0 * _s) - m, t + (34.0 * _s) * 3.4 + m), (34.0 * _s), &"menu_accept", [&"ui_accept"]))
 		Mode.WALK:
-			buttons.append(_btn("jump", Vector2(r - BTN_R * 1.3 - m, b - BTN_R * 1.5 - m), BTN_R * 1.2, &"jumop"))
-			buttons.append(_btn("run", Vector2(r - BTN_R * 3.6 - m, b - BTN_R * 1.0 - m), BTN_R * 0.95, &"shift"))
-			buttons.append(_btn("B", Vector2(r - 34.0 - m, t + 34.0 + m), 34.0, &"menu_cancel"))
+			buttons.append(_btn("jump", Vector2(r - (BTN_R * _s) * 1.3 - m, b - (BTN_R * _s) * 1.5 - m), (BTN_R * _s) * 1.2, &"jumop"))
+			buttons.append(_btn("run", Vector2(r - (BTN_R * _s) * 3.6 - m, b - (BTN_R * _s) * 1.0 - m), (BTN_R * _s) * 0.95, &"shift"))
+			buttons.append(_btn("B", Vector2(r - (34.0 * _s) - m, t + (34.0 * _s) + m), (34.0 * _s), &"menu_cancel"))
 
 
 # ---------------------------------------------------------------- input
 
 func _input(event: InputEvent) -> void:
+	if not _active:
+		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
 			_touch_down(event.index, event.position)

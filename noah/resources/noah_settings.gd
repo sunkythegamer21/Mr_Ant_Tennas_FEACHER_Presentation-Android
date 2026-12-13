@@ -46,6 +46,12 @@ var show_performance: bool = false
 var cap_fps: bool = true
 ## The caapped fps to target. Only works when [member cap_fps] is [code]true[/code]
 var fps_cap: int = 60 if OS.has_feature("mobile") else int(DisplayServer.screen_get_refresh_rate())
+## Shows the on-screen touch controls (mobile only)
+var touch_controls: bool = true
+## How visible the touch controls are
+var touch_opacity: float = 0.6
+## Scale of the touch control buttons
+var touch_size: float = 1.0
 ## The games framerate will be locked to monitor refresh rate. May increase input delay but prevents screen tearing.
 var vsync: bool = false
 
