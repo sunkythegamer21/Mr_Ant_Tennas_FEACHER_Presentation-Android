@@ -32,6 +32,7 @@ var joy_pos: Vector2 = Vector2.ZERO
 var joy_sent: Dictionary = {}   # direction action -> strength currently sent
 
 var _canvas: Node2D
+var _textures: Dictionary = {}
 var _s: float = 1.0
 var _active: bool = true
 var _last_win: Vector2i = Vector2i.ZERO
@@ -47,6 +48,7 @@ func _ready() -> void:
 		set_process_input(false)
 		return
 	_canvas = Node2D.new()
+	_canvas.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	add_child(_canvas)
 	_canvas.draw.connect(_draw_overlay)
 	_update_layout()
@@ -375,33 +377,27 @@ func _draw_lanes() -> void:
 		_canvas.draw_rect(rect, edge, false, 2.0)
 
 
+func _tex(id: String, pressed: bool) -> Texture2D:
+	var key := id + ("_pressed" if pressed else "")
+	if not _textures.has(key):
+		var path := "res://noah/touch/img/btn_%s.png" % key
+		_textures[key] = load(path) if ResourceLoader.exists(path) else null
+	return _textures[key]
+
+
 func _draw_button(bt: Dictionary) -> void:
 	if opacity <= 0.0:
 		return
 	var c: Vector2 = bt["center"]
 	var r: float = bt["r"]
 	var down: bool = held.get(bt["action"], 0) > 0
-	var fill := Color(1, 1, 1, opacity * (0.45 if down else 0.18))
-	var line := Color(1, 1, 1, opacity * 0.85)
-	_canvas.draw_circle(c, r, fill)
-	_canvas.draw_arc(c, r, 0, TAU, 40, line, 3.0)
-	match bt["id"]:
-		"up": _arrow(c, 0.0, r, line)
-		"right": _arrow(c, 90.0, r, line)
-		"down": _arrow(c, 180.0, r, line)
-		"left": _arrow(c, 270.0, r, line)
-		"pause":
-			_canvas.draw_rect(Rect2(c + Vector2(-10, -12), Vector2(7, 24)), line, true)
-			_canvas.draw_rect(Rect2(c + Vector2(3, -12), Vector2(7, 24)), line, true)
-		"jump": _arrow(c, 0.0, r * 1.1, line)
-		"run":
-			_arrow(c + Vector2(0, -8), 0.0, r * 0.7, line)
-			_arrow(c + Vector2(0, 8), 0.0, r * 0.7, line)
-		_:
-			var f := ThemeDB.fallback_font
-			var s := 34 if r > 40.0 else 26
-			var sz := f.get_string_size(bt["id"], HORIZONTAL_ALIGNMENT_LEFT, -1, s)
-			_canvas.draw_string(f, c + Vector2(-sz.x / 2.0, sz.y / 4.0), bt["id"], HORIZONTAL_ALIGNMENT_LEFT, -1, s, line)
+	var tex := _tex(bt["id"], down)
+	if tex == null:
+		return
+	# pixel art: draw at a whole multiple of the 32px sprite so the pixels stay even
+	var size: float = 32.0 * maxi(1, roundi(r * 2.0 / 32.0))
+	var rect := Rect2((c - Vector2(size, size) / 2.0).round(), Vector2(size, size))
+	_canvas.draw_texture_rect(tex, rect, false, Color(1, 1, 1, clampf(opacity * 1.5, 0.0, 1.0)))
 
 
 func _arrow(c: Vector2, deg: float, r: float, col: Color) -> void:
